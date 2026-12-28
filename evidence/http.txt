@@ -1,0 +1,8 @@
+2.869 s GET /health/ready 200 UP
+2.874 s GET / 200 Hello from local
+marker created
+2.879 s GET /health/ready 503 DOWN
+2.893 s GET /health/live 200 UP
+marker removed
+2.897 s GET /health/ready 200 UP
+2.952 s GET /missing 404 {"timestamp":"2026-12-28T21:37:17.693Z","status":404,"error":"Not Found","path":"/missing"}

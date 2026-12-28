@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: isolated
+  namespace: probe15
+  labels: {app: isolated}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: isolated}
+  template:
+    metadata:
+      labels: {app: isolated}
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: web
+          image: health:lab1
+          imagePullPolicy: Never
+          ports:
+            - {name: http, containerPort: 8080}
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          # Give Spring about 90 seconds before restarting. Gate both other checks.
+          startupProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 30
+            successThreshold: 1
+          # Two misses filter brief pauses. One good response restores traffic.
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 2
+            successThreshold: 1
+          # Allow transient JVM pauses. Three consecutive misses trigger restart.
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+            successThreshold: 1
+
