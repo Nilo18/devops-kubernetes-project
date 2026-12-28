@@ -1,7 +1,10 @@
+import os
 import subprocess,time,urllib.request as u,urllib.error,pathlib,tempfile
+# Run the JDK binary directly so terminating it also releases the JAR on Windows.
+java = str(pathlib.Path(os.environ["JAVA_HOME"]) / "bin" / "java") if os.getenv("JAVA_HOME") else "java"
 with tempfile.TemporaryDirectory(dir='.') as tmp, open('evidence/server.txt','w') as log:
  start=time.monotonic()
- p=subprocess.Popen(['java','-Djava.io.tmpdir='+str(pathlib.Path(tmp).resolve()),'-jar','target/health.jar','--server.address=127.0.0.1','--server.port=18315'],stdout=log,stderr=log)
+ p=subprocess.Popen([java,'-Djava.io.tmpdir='+str(pathlib.Path(tmp).resolve()),'-jar','target/health.jar','--server.address=127.0.0.1','--server.port=18315'],stdout=log,stderr=log)
  def check(path,code):
   try:r=u.urlopen('http://127.0.0.1:18315/'+path,timeout=2)
   except u.HTTPError as e:r=e

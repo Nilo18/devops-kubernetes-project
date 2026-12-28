@@ -1,0 +1,23 @@
+Forwarding from 127.0.0.1:18080 -> 8080
+Forwarding from [::1]:18080 -> 8080
+Handling connection for 18080
+Handling connection for 18080
+Handling connection for 18080
+GET / 200  Content-Type: text/plain;charset=UTF-8
+Content-Length: 34
+Date: Mon, 28 Dec 2026 22:06:26 GMT
+Connection: close
+
+ Hello from health-86f84447b7-vp8qt
+GET /health/ready 200  Content-Type: text/plain;charset=UTF-8
+Content-Length: 2
+Date: Mon, 28 Dec 2026 22:06:26 GMT
+Connection: close
+
+ UP
+GET /health/live 200  Content-Type: text/plain;charset=UTF-8
+Content-Length: 2
+Date: Mon, 28 Dec 2026 22:06:26 GMT
+Connection: close
+
+ UP

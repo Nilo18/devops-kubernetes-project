@@ -44,9 +44,22 @@ Each timeout is 2 s, allowing short pauses on a laptop. Readiness reacts faster 
 
 ## Evidence and experiments
 
-Maven recorded one passing test and a successful package in 1 min 23 s including downloads. Spring logged 2.117 s to start. The first successful local readiness sample was 2.869 s after the launcher started. Those clocks cover different work. The Docker client could not reach the engine. No cluster scenario below has been observed yet.
+Maven recorded one passing test and a successful package in 1 min 23 s including downloads. Spring logged 2.117 s to start. The first successful local readiness sample was 2.869 s after the launcher started. Those clocks cover different work. The original Windows Docker Desktop attempt failed (docker.txt). A separate Debian 12 VM on D ran Docker Engine 28.5.2, kind 0.30.0 and Kubernetes 1.34.0. We rebuilt the JAR from the same source (rebuild.txt), built health:lab1 and measured Spring startup at 6.608 s in a standalone container. The VM had four virtual CPUs and 5500 MiB RAM. The node became ready after 29 s according to kind.txt. That is cluster creation time, separate from application rollout.
 
-1. **Startup and rollout.** Watch started, ready and restarts during apply. Time until rollout status finishes. Expect two ready Pods and HTTP 200. To make the gate easier to see, on the disposable workload use Invoke-Lab set env deployment/health JAVA_TOOL_OPTIONS=-Xint to slow JVM execution, watch again and remove it with Invoke-Lab set env deployment/health JAVA_TOOL_OPTIONS-. Stop if startup approaches its budget. A fast watch can miss transitions.
+| Single run | Result | What the observation means |
+|---|---:|---|
+| Rollout | 19.87 s | Apply to rollout completion. Both ready endpoints were confirmed at 20.43 s. |
+| Readiness loss | 6.07 s | health-86f84447b7-cghq5 stayed Running with zero restarts. All eight responses came from health-86f84447b7-vp8qt. |
+| Readiness return | 2.22 s | The endpoint returned and health-86f84447b7-cghq5 answered a new request. |
+| Liveness | 14.83 s | Three 404 events. Restart count went from 0 to 1 on isolated-6cd4ffc8cc-995sf. |
+| Replacement | 20.96 s | health-86f84447b7-j8mqr joined the surviving replica. No failures in 14 sampled requests. |
+| Final state | 2/2 | Restart counts were stable across 20 s. All three forwarded routes returned 200. |
+
+Read evidence/cluster.txt for the chronological record. Look for the timing labels and the surrounding Pod and EndpointSlice rows. The event age shown by kubectl is rounded. The experiment timer starts when the client first observes a liveness failure. It includes polling overhead. A successful request after recovery confirms that the returned backend can actually serve requests.
+
+The script startup.sh applies lab/startup.yaml and records the slow Pod timeline in evidence/startup.txt. forward.sh tests the Service port-forward (forward.txt). Both are Bash helpers. evidence/final.yaml is a server snapshot, not an input manifest. The initial desktop failure is historical. Use environment.txt, image.txt, kind.txt and session.txt to verify the successful environment.
+
+1. **Startup and rollout.** Watch started, ready and restarts during apply. Time until rollout status finishes. Expect two ready Pods and HTTP 200. The extra slow Pod waits 20 s before starting Java. The startup check failed 11 times while the server was offline. The Pod reached Ready with zero restarts. This run shows the startup gate in action.
 2. **Readiness loss.** Record names and restart counts. Create /tmp/health15-drain in A. Wait for Ready=False and exclusion from ready endpoints. Send eight fresh requests through health. Expect only B, with A still Running. Locally the marker produced 503 for ready and 200 for live. A direct GET / can still work because routing is enforced outside Spring.
 3. **Recovery.** Remove the marker. Wait for Ready=True and endpoint return. Repeat requests and compare counts. Local readiness returned 200. A single response from B cannot prove A is absent. Inspect EndpointSlice conditions too.
 4. **Liveness.** Apply the isolated fault and watch events. The startup path remains valid. The local /missing response was 404. In kind time the first observed liveness failure to a higher restart count. Read previous logs, delete the bad Deployment immediately and create the corrected one. Wait for Ready and remove it. Recreating it resets its identity, so capture the count first.
@@ -69,4 +82,4 @@ Maven recorded one passing test and a successful package in 1 min 23 s including
 
 **Why not use a database check for liveness?** Restarting Java cannot repair a shared database. This application has no database.
 
-**What did you actually prove?** The JAR handles controlled state changes and the manifests agree on labels and ports. Actual routing, restart and replacement require the kind run.
+**What did you actually prove?** The JAR handles controlled state changes and the manifests agree on labels and ports. The live kind run also confirmed traffic exclusion, re-entry, one isolated restart and replacement. It does not establish continuous availability under load.

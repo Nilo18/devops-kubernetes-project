@@ -1,0 +1,64 @@
+1.37: Pulling from library/busybox
+c69fcdba014d: Pulling fs layer
+c69fcdba014d: Download complete
+c69fcdba014d: Pull complete
+Digest: sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+Status: Downloaded newer image for busybox:1.37
+docker.io/library/busybox:1.37
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  20.31MB
+Step 1/6 : FROM eclipse-temurin:25-jre
+25-jre: Pulling from library/eclipse-temurin
+07873f573b71: Pulling fs layer
+061e132f6062: Pulling fs layer
+246fc3f175b8: Pulling fs layer
+01c096456c16: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+298e56ea5cfc: Pulling fs layer
+246fc3f175b8: Waiting
+01c096456c16: Waiting
+4f4fb700ef54: Waiting
+061e132f6062: Waiting
+298e56ea5cfc: Waiting
+07873f573b71: Verifying Checksum
+07873f573b71: Download complete
+061e132f6062: Verifying Checksum
+07873f573b71: Pull complete
+061e132f6062: Pull complete
+246fc3f175b8: Verifying Checksum
+246fc3f175b8: Download complete
+246fc3f175b8: Pull complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+298e56ea5cfc: Download complete
+01c096456c16: Verifying Checksum
+01c096456c16: Download complete
+01c096456c16: Pull complete
+4f4fb700ef54: Pull complete
+298e56ea5cfc: Pull complete
+Digest: sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+Status: Downloaded newer image for eclipse-temurin:25-jre
+ ---> a13993803a65
+Step 2/6 : WORKDIR /app
+ ---> Running in b6545cb9547a
+ ---> Removed intermediate container b6545cb9547a
+ ---> 7c26f668ce34
+Step 3/6 : COPY target/health.jar app.jar
+ ---> c39704a33348
+Step 4/6 : USER 10001
+ ---> Running in e23a18710623
+ ---> Removed intermediate container e23a18710623
+ ---> 05ee89f0ecf0
+Step 5/6 : EXPOSE 8080
+ ---> Running in 8ab4a2fc5ab3
+ ---> Removed intermediate container 8ab4a2fc5ab3
+ ---> fac2eb92ddc7
+Step 6/6 : ENTRYPOINT ["java","-jar","app.jar"]
+ ---> Running in 81db433e0e5c
+ ---> Removed intermediate container 81db433e0e5c
+ ---> 211cb3cc0f29
+Successfully built 211cb3cc0f29
+Successfully tagged health:lab1

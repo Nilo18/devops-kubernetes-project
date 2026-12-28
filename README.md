@@ -17,7 +17,7 @@ PyYAML is only needed for check.py. The smoke test starts and stops a private JV
 
 ## Dedicated cluster
 
-Install Docker Desktop with a running Linux engine, kind and kubectl on PATH. Allow room for node and application images. Verify the server section of docker version. Stop if probe15 already exists. Use only your own disposable cluster. Keep this shell open. The application is built on the host. The client pulls busybox:1.37.
+Use Docker Engine on Linux or Docker Desktop with a running Linux engine, kind and kubectl on PATH. Allow room for node and application images. Verify the server section of docker version. Stop if probe15 already exists. Use only your own disposable cluster. Keep this shell open. The application is built on the host. The client pulls busybox:1.37.
 
     docker version
     kind version
@@ -29,13 +29,13 @@ Install Docker Desktop with a running Linux engine, kind and kubectl on PATH. Al
     kubectl --context kind-probe15 apply -f namespace.yaml
     function Invoke-Lab { kubectl --context kind-probe15 -n probe15 @args }
 
-Choose automatic OR manual steps on a fresh cluster. Do not apply the whole lab directory. Its two Deployment files describe opposite states of the same object.
+Choose automatic OR manual steps on a fresh cluster. Complete the slow startup and forwarding checks after either route. Do not apply the whole lab directory. failure.yaml and recovered.yaml describe opposite states of the same object.
 
 ### Automatic measurements
 
     python -u experiments.py 2>&1 | Tee-Object cluster.txt
 
-Review all lines and exit status. A timeout or command failure invalidates that stage. The script leaves the main Service running. Complete the port-forward check below. Retain cluster.txt, the port-forward output and HTTP response. Copy actual times into report section 4.1. The supplied evidence covers local execution only.
+Review all lines and exit status. A timeout or command failure invalidates that stage. The script leaves the main Service running. Complete the port-forward check below. Retain cluster.txt, the port-forward output and HTTP response. Copy actual times into report section 4.1. The archived evidence is in evidence/. Use a new file for your own measurements.
 
 ### Manual equivalent
 
@@ -105,6 +105,17 @@ Time deletion through a new name reaching Ready and two ready backends. Record a
     Invoke-Lab get pods
     Send-Sample
 
+### Slow startup for either route
+
+The separate slow Deployment runs sleep 20 before starting Java. It has a distinct selector. Watch started, Ready, startup failures and restart counts. Expect startup failures during the delay, followed by Ready without a liveness restart. Record describe before deleting it.
+
+    Invoke-Lab apply -f lab/startup.yaml
+    Invoke-Lab get pods -l app=slow -w
+    # Ctrl+C once Ready
+    Invoke-Lab describe pod -l app=slow
+    Invoke-Lab logs deployment/slow
+    Invoke-Lab delete -f lab/startup.yaml
+
 ### Port-forward for either route
 
     Invoke-Lab port-forward service/health 18080:80
@@ -116,8 +127,29 @@ In another terminal run curl.exe -i http://127.0.0.1:18080/ and curl.exe -i http
 If interrupted, remove the drain file on the affected Pod as above and delete the isolated Deployment immediately. Stop if the other main Pod is unhealthy. These commands remove only the named lab resources. Delete the cluster only if you created it solely for this exercise. No namespace deletion is required.
 
     Invoke-Lab delete -f lab/failure.yaml --ignore-not-found
+    Invoke-Lab delete -f lab/startup.yaml --ignore-not-found
     Invoke-Lab delete -f lab/client.yaml --ignore-not-found
     Invoke-Lab delete -f k8s/ --ignore-not-found
     kind delete cluster --name probe15
 
 Rebuild and reload the image after Java changes on a fresh run. If a Pod reports ErrImageNeverPull check the tag and kind cluster name. For slow downloads use the manual route. To submit, push the local Git history to your own empty repository after reviewing the evidence and add its URL to the report.
+
+
+## Linux reproduction
+
+Build the JAR as above, or copy target/health.jar from the build machine. Run all commands under one account with access to the Docker daemon. Stop on any failure and check that the named cluster is new. The two shell scripts require Bash. Their output includes the startup timeline and real forwarded HTTP responses.
+
+    set -e -o pipefail
+    kind get clusters
+    docker pull busybox:1.37
+    docker build -t health:lab1 .
+    kind create cluster --name probe15 --wait 300s
+    kind load docker-image health:lab1 busybox:1.37 --name probe15
+    kubectl --context kind-probe15 apply -f namespace.yaml
+    python3 -u experiments.py 2>&1 | tee cluster.txt
+    bash startup.sh 2>&1 | tee startup.txt
+    bash forward.sh 2>&1 | tee forward.txt
+    kubectl --context kind-probe15 -n probe15 get deployment/health service/health -o yaml > final.yaml
+    kind delete cluster --name probe15
+
+If running manually, check that kubectl config current-context returns kind-probe15 before port forwarding.

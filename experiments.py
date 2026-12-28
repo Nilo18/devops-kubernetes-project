@@ -55,9 +55,30 @@ k("apply","-f","lab/client.yaml")
 k("wait","--for=condition=Ready","pod/client","--timeout=120s")
 start=time.monotonic()
 k("apply","-f","k8s/")
+# Observe startup independently of the rollout timer.
+from concurrent.futures import ThreadPoolExecutor
+def startup():
+    last = {}
+    while time.monotonic()-start < 180:
+        group = pods()
+        for pod in group:
+            c = status(pod)
+            row = (c.get("started"), c.get("ready"), c.get("restartCount"))
+            if last.get(name(pod)) != row:
+                print("startup",round(time.monotonic()-start,2), name(pod),
+                      "started, ready, restarts", row, flush=True)
+                last[name(pod)] = row
+        if len(group)==2 and all(status(p).get("ready") for p in group):
+            return
+        time.sleep(.25)
+
+pool = ThreadPoolExecutor(max_workers=1)
+observation = pool.submit(startup)
 k("rollout","status","deployment/health","--timeout=180s")
 print("apply through rollout",round(time.monotonic()-start,2),"seconds")
 wait("including endpoints",start,healthy)
+observation.result()
+pool.shutdown()
 k("get","all")
 snapshot()
 traffic()
@@ -87,7 +108,9 @@ finally:
 wait("readiness recovery",start,lambda:state(True))
 snapshot()
 k("describe","pod",a)
-traffic()
+for _ in range(12):
+    if traffic()=="Hello from "+a:
+        break
 
 try:
     k("apply","-f","lab/failure.yaml")
@@ -110,6 +133,10 @@ try:
     k("apply","-f","lab/recovered.yaml")
     k("rollout","status","deployment/isolated","--timeout=180s")
     k("get","pods")
+    time.sleep(20)
+    k("get","pods")
+    if not all(status(p).get("ready") and status(p)["restartCount"]==0 for p in pods("isolated")):
+        raise RuntimeError("Isolated recovery failed")
 finally:
     k("delete","-f","lab/recovered.yaml","--ignore-not-found")
 

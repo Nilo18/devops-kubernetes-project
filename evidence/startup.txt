@@ -1,0 +1,142 @@
+deployment.apps/slow created
+pod/slow-757bdf88d-n4d59 condition met
+2026-12-28T22:05:40Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:05:43Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:05:45Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:05:48Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:05:50Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:05:52Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:05:55Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:05:57Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:00Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:02Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:05Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:07Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:10Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:12Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:15Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   false     false   0
+2026-12-28T22:06:22Z
+NAME                   STARTED   READY   RESTARTS
+slow-757bdf88d-n4d59   true      true    0
+deployment "slow" successfully rolled out
+Name:             slow-757bdf88d-n4d59
+Namespace:        probe15
+Priority:         0
+Service Account:  default
+Node:             probe15-control-plane/172.18.0.2
+Start Time:       Mon, 28 Dec 2026 22:05:40 +0000
+Labels:           app=slow
+                  pod-template-hash=757bdf88d
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.11
+IPs:
+  IP:           10.244.0.11
+Controlled By:  ReplicaSet/slow-757bdf88d
+Containers:
+  web:
+    Container ID:  containerd://d61d4cb5d7cb93c54a47154d6abbdf297d9504c8cb333c8f69557e9c58adbbb2
+    Image:         health:lab1
+    Image ID:      sha256:211cb3cc0f297169bd37865f139db10ab35a35a88f155aa2f477f60cf3968cdd
+    Port:          8080/TCP (http)
+    Host Port:     0/TCP (http)
+    Command:
+      sh
+      -c
+      sleep 20 && exec java -jar app.jar
+    State:          Running
+      Started:      Mon, 28 Dec 2026 22:05:41 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     1
+      memory:  512Mi
+    Requests:
+      cpu:        100m
+      memory:     192Mi
+    Liveness:     http-get http://:http/health/live delay=0s timeout=2s period=5s #success=1 #failure=3
+    Readiness:    http-get http://:http/health/ready delay=0s timeout=2s period=3s #success=1 #failure=2
+    Startup:      http-get http://:http/health/live delay=0s timeout=2s period=3s #success=1 #failure=30
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-flvtv (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-flvtv:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  42s                default-scheduler  Successfully assigned probe15/slow-757bdf88d-n4d59 to probe15-control-plane
+  Normal   Pulled     41s                kubelet            Container image "health:lab1" already present on machine
+  Normal   Created    41s                kubelet            Created container: web
+  Normal   Started    41s                kubelet            Started container web
+  Warning  Unhealthy  9s (x11 over 39s)  kubelet            Startup probe failed: Get "http://10.244.0.11:8080/health/live": dial tcp 10.244.0.11:8080: connect: connection refused
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.1)
+
+2026-12-28T22:06:06.323Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : Starting HealthApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 1 (/app/app.jar started by ? in /app)
+2026-12-28T22:06:06.385Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-28T22:06:11.605Z  INFO 1 --- [health] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-28T22:06:11.691Z  INFO 1 --- [health] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-28T22:06:11.693Z  INFO 1 --- [health] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.30]
+2026-12-28T22:06:12.431Z  INFO 1 --- [health] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 5717 ms
+2026-12-28T22:06:15.649Z  INFO 1 --- [health] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-28T22:06:15.731Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : Started HealthApplication in 11.6 seconds (process running for 14.104)
+2026-12-28T22:06:20.106Z  INFO 1 --- [health] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-28T22:06:20.108Z  INFO 1 --- [health] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-28T22:06:20.113Z  INFO 1 --- [health] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 4 ms
+NAME                   READY   STATUS    RESTARTS   AGE
+slow-757bdf88d-n4d59   1/1     Running   0          43s
+deployment.apps "slow" deleted from probe15 namespace

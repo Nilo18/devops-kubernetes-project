@@ -4,7 +4,7 @@ for f in ['experiments.py','smoke.py']:
     ast.parse(Path(f).read_text())
 files={p.stem:yaml.safe_load(p.read_text()) for p in Path('.').rglob('*.yaml')}
 assert files['namespace']['metadata']['name']=='probe15'
-for key in ('deployment','failure','recovered'):
+for key in ('deployment','failure','recovered','startup'):
     spec=files[key]['spec']
     labels=spec['template']['metadata']['labels']
     assert labels==spec['selector']['matchLabels']

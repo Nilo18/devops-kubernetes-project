@@ -1,0 +1,9 @@
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/health   2/2     2            2           5m
+
+NAME                          READY   STATUS    RESTARTS   AGE
+pod/health-86f84447b7-j8mqr   1/1     Running   0          3m6s
+pod/health-86f84447b7-vp8qt   1/1     Running   0          5m
+
+NAME             TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+service/health   ClusterIP   10.96.21.89   <none>        80/TCP    5m

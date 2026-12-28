@@ -1,4 +1,5 @@
 deployment {'app': 'health'} 2 [{'name': 'http', 'containerPort': 8080}] {'path': '/health/live', 'port': 'http'}
 failure {'app': 'isolated'} 1 [{'name': 'http', 'containerPort': 8080}] {'path': '/missing', 'port': 'http'}
 recovered {'app': 'isolated'} 1 [{'name': 'http', 'containerPort': 8080}] {'path': '/health/live', 'port': 'http'}
+startup {'app': 'slow'} 1 [{'name': 'http', 'containerPort': 8080}] {'path': '/health/live', 'port': 'http'}
 YAML parse, selectors, named ports, failure isolation and Python syntax passed

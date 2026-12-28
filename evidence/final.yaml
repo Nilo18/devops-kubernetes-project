@@ -1,0 +1,134 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"health"},"name":"health","namespace":"probe15"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"health"}},"template":{"metadata":{"labels":{"app":"health"}},"spec":{"containers":[{"image":"health:lab1","imagePullPolicy":"Never","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/health/live","port":"http"},"periodSeconds":5,"successThreshold":1,"timeoutSeconds":2},"name":"web","ports":[{"containerPort":8080,"name":"http"}],"readinessProbe":{"failureThreshold":2,"httpGet":{"path":"/health/ready","port":"http"},"periodSeconds":3,"successThreshold":1,"timeoutSeconds":2},"resources":{"limits":{"cpu":"1","memory":"512Mi"},"requests":{"cpu":"100m","memory":"192Mi"}},"startupProbe":{"failureThreshold":30,"httpGet":{"path":"/health/live","port":"http"},"periodSeconds":3,"successThreshold":1,"timeoutSeconds":2}}],"terminationGracePeriodSeconds":10}}}}
+    creationTimestamp: "2026-12-28T22:02:58Z"
+    generation: 1
+    labels:
+      app: health
+    name: health
+    namespace: probe15
+    resourceVersion: "998"
+    uid: c3f346e3-7197-4185-9e1a-02438a098434
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: health
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: health
+      spec:
+        containers:
+        - image: health:lab1
+          imagePullPolicy: Never
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health/live
+              port: http
+              scheme: HTTP
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 2
+          name: web
+          ports:
+          - containerPort: 8080
+            name: http
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 2
+            httpGet:
+              path: /health/ready
+              port: http
+              scheme: HTTP
+            periodSeconds: 3
+            successThreshold: 1
+            timeoutSeconds: 2
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 192Mi
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: /health/live
+              port: http
+              scheme: HTTP
+            periodSeconds: 3
+            successThreshold: 1
+            timeoutSeconds: 2
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 10
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-12-28T22:02:58Z"
+      lastUpdateTime: "2026-12-28T22:03:17Z"
+      message: ReplicaSet "health-86f84447b7" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    - lastTransitionTime: "2026-12-28T22:05:11Z"
+      lastUpdateTime: "2026-12-28T22:05:11Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    updatedReplicas: 2
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"v1","kind":"Service","metadata":{"annotations":{},"name":"health","namespace":"probe15"},"spec":{"ports":[{"port":80,"targetPort":"http"}],"selector":{"app":"health"},"type":"ClusterIP"}}
+    creationTimestamp: "2026-12-28T22:02:58Z"
+    name: health
+    namespace: probe15
+    resourceVersion: "662"
+    uid: f31939a1-3fe9-4367-864d-948e765c6516
+  spec:
+    clusterIP: 10.96.21.89
+    clusterIPs:
+    - 10.96.21.89
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 80
+      protocol: TCP
+      targetPort: http
+    selector:
+      app: health
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+kind: List
+metadata:
+  resourceVersion: ""

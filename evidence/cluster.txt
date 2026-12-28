@@ -1,0 +1,720 @@
+22:02:56 apply -f lab/client.yaml pod/client created
+
+22:02:58 wait --for=condition=Ready pod/client --timeout=120s pod/client condition met
+
+22:02:58 apply -f k8s/ deployment.apps/health created
+service/health created
+
+startup 1.02 health-86f84447b7-cghq5 started, ready, restarts (False, False, 0)
+startup 1.02 health-86f84447b7-vp8qt started, ready, restarts (False, False, 0)
+startup 19.45 health-86f84447b7-vp8qt started, ready, restarts (True, True, 0)
+22:03:17 rollout status deployment/health --timeout=180s Waiting for deployment "health" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "health" rollout to finish: 1 of 2 updated replicas are available...
+deployment "health" successfully rolled out
+
+apply through rollout 19.87 seconds
+startup 20.05 health-86f84447b7-cghq5 started, ready, restarts (True, True, 0)
+including endpoints 20.43 seconds
+22:03:18 get all NAME                          READY   STATUS    RESTARTS   AGE
+pod/client                    1/1     Running   0          22s
+pod/health-86f84447b7-cghq5   1/1     Running   0          20s
+pod/health-86f84447b7-vp8qt   1/1     Running   0          20s
+
+NAME             TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+service/health   ClusterIP   10.96.21.89   <none>        80/TCP    20s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/health   2/2     2            2           20s
+
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/health-86f84447b7   2         2         2       20s
+
+22:03:19 get deployments,pods,services -o wide --show-labels NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES        SELECTOR     LABELS
+deployment.apps/health   2/2     2            2           21s   web          health:lab1   app=health   app=health
+
+NAME                          READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES   LABELS
+pod/client                    1/1     Running   0          23s   10.244.0.5   probe15-control-plane   <none>           <none>            <none>
+pod/health-86f84447b7-cghq5   1/1     Running   0          21s   10.244.0.7   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+pod/health-86f84447b7-vp8qt   1/1     Running   0          21s   10.244.0.6   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+
+NAME             TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE   SELECTOR     LABELS
+service/health   ClusterIP   10.96.21.89   <none>        80/TCP    21s   app=health   <none>
+
+22:03:19 get endpointslices -o yaml apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.244.0.6
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-vp8qt
+      namespace: probe15
+      uid: f61ae6cb-76f4-478e-b742-f5cb3bbcd025
+  - addresses:
+    - 10.244.0.7
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-cghq5
+      namespace: probe15
+      uid: d50e5ac2-1970-483e-b5e1-6c078f09ff37
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-28T22:03:17Z"
+    creationTimestamp: "2026-12-28T22:02:58Z"
+    generateName: health-
+    generation: 5
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: health
+    name: health-s77q8
+    namespace: probe15
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: health
+      uid: f31939a1-3fe9-4367-864d-948e765c6516
+    resourceVersion: "735"
+    uid: 997f9dcd-adcc-4c73-bb8f-4f2a546aac82
+  ports:
+  - name: ""
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""
+
+22:03:19 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-cghq5
+22:03:20 describe pod health-86f84447b7-cghq5 Name:             health-86f84447b7-cghq5
+Namespace:        probe15
+Priority:         0
+Service Account:  default
+Node:             probe15-control-plane/172.18.0.2
+Start Time:       Mon, 28 Dec 2026 22:02:58 +0000
+Labels:           app=health
+                  pod-template-hash=86f84447b7
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.7
+IPs:
+  IP:           10.244.0.7
+Controlled By:  ReplicaSet/health-86f84447b7
+Containers:
+  web:
+    Container ID:   containerd://00a8fcee10eefb090ad927e8b2716119141c99ae2733f15c451f9534c6b0055f
+    Image:          health:lab1
+    Image ID:       sha256:211cb3cc0f297169bd37865f139db10ab35a35a88f155aa2f477f60cf3968cdd
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Mon, 28 Dec 2026 22:03:00 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     1
+      memory:  512Mi
+    Requests:
+      cpu:        100m
+      memory:     192Mi
+    Liveness:     http-get http://:http/health/live delay=0s timeout=2s period=5s #success=1 #failure=3
+    Readiness:    http-get http://:http/health/ready delay=0s timeout=2s period=3s #success=1 #failure=2
+    Startup:      http-get http://:http/health/live delay=0s timeout=2s period=3s #success=1 #failure=30
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jdhnr (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-jdhnr:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  22s               default-scheduler  Successfully assigned probe15/health-86f84447b7-cghq5 to probe15-control-plane
+  Normal   Pulled     21s               kubelet            Container image "health:lab1" already present on machine
+  Normal   Created    21s               kubelet            Created container: web
+  Normal   Started    20s               kubelet            Started container web
+  Warning  Unhealthy  6s (x5 over 18s)  kubelet            Startup probe failed: Get "http://10.244.0.7:8080/health/live": dial tcp 10.244.0.7:8080: connect: connection refused
+
+22:03:20 logs health-86f84447b7-cghq5 
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.1)
+
+2026-12-28T22:03:05.219Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : Starting HealthApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 1 (/app/app.jar started by ? in /app)
+2026-12-28T22:03:05.285Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-28T22:03:11.429Z  INFO 1 --- [health] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-28T22:03:11.494Z  INFO 1 --- [health] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-28T22:03:11.498Z  INFO 1 --- [health] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.30]
+2026-12-28T22:03:11.951Z  INFO 1 --- [health] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 6104 ms
+2026-12-28T22:03:16.407Z  INFO 1 --- [health] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-28T22:03:16.593Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : Started HealthApplication in 13.381 seconds (process running for 16.208)
+2026-12-28T22:03:17.440Z  INFO 1 --- [health] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-28T22:03:17.442Z  INFO 1 --- [health] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-28T22:03:17.445Z  INFO 1 --- [health] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+
+22:03:21 exec health-86f84447b7-cghq5 -- touch /tmp/health15-drain 
+readiness loss 6.07 seconds
+22:03:27 get deployments,pods,services -o wide --show-labels NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES        SELECTOR     LABELS
+deployment.apps/health   1/2     2            1           29s   web          health:lab1   app=health   app=health
+
+NAME                          READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES   LABELS
+pod/client                    1/1     Running   0          31s   10.244.0.5   probe15-control-plane   <none>           <none>            <none>
+pod/health-86f84447b7-cghq5   0/1     Running   0          29s   10.244.0.7   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+pod/health-86f84447b7-vp8qt   1/1     Running   0          29s   10.244.0.6   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+
+NAME             TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE   SELECTOR     LABELS
+service/health   ClusterIP   10.96.21.89   <none>        80/TCP    29s   app=health   <none>
+
+22:03:27 get endpointslices -o yaml apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.244.0.6
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-vp8qt
+      namespace: probe15
+      uid: f61ae6cb-76f4-478e-b742-f5cb3bbcd025
+  - addresses:
+    - 10.244.0.7
+    conditions:
+      ready: false
+      serving: false
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-cghq5
+      namespace: probe15
+      uid: d50e5ac2-1970-483e-b5e1-6c078f09ff37
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-28T22:03:26Z"
+    creationTimestamp: "2026-12-28T22:02:58Z"
+    generateName: health-
+    generation: 6
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: health
+    name: health-s77q8
+    namespace: probe15
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: health
+      uid: f31939a1-3fe9-4367-864d-948e765c6516
+    resourceVersion: "756"
+    uid: 997f9dcd-adcc-4c73-bb8f-4f2a546aac82
+  ports:
+  - name: ""
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""
+
+22:03:28 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:28 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:29 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:29 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:30 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:30 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:30 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:31 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:03:31 exec health-86f84447b7-cghq5 -- rm -f /tmp/health15-drain 
+readiness recovery 2.22 seconds
+22:03:33 get deployments,pods,services -o wide --show-labels NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES        SELECTOR     LABELS
+deployment.apps/health   2/2     2            2           35s   web          health:lab1   app=health   app=health
+
+NAME                          READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES   LABELS
+pod/client                    1/1     Running   0          37s   10.244.0.5   probe15-control-plane   <none>           <none>            <none>
+pod/health-86f84447b7-cghq5   1/1     Running   0          35s   10.244.0.7   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+pod/health-86f84447b7-vp8qt   1/1     Running   0          35s   10.244.0.6   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+
+NAME             TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE   SELECTOR     LABELS
+service/health   ClusterIP   10.96.21.89   <none>        80/TCP    35s   app=health   <none>
+
+22:03:33 get endpointslices -o yaml apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.244.0.6
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-vp8qt
+      namespace: probe15
+      uid: f61ae6cb-76f4-478e-b742-f5cb3bbcd025
+  - addresses:
+    - 10.244.0.7
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-cghq5
+      namespace: probe15
+      uid: d50e5ac2-1970-483e-b5e1-6c078f09ff37
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-28T22:03:32Z"
+    creationTimestamp: "2026-12-28T22:02:58Z"
+    generateName: health-
+    generation: 7
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: health
+    name: health-s77q8
+    namespace: probe15
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: health
+      uid: f31939a1-3fe9-4367-864d-948e765c6516
+    resourceVersion: "770"
+    uid: 997f9dcd-adcc-4c73-bb8f-4f2a546aac82
+  ports:
+  - name: ""
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""
+
+22:03:34 describe pod health-86f84447b7-cghq5 Name:             health-86f84447b7-cghq5
+Namespace:        probe15
+Priority:         0
+Service Account:  default
+Node:             probe15-control-plane/172.18.0.2
+Start Time:       Mon, 28 Dec 2026 22:02:58 +0000
+Labels:           app=health
+                  pod-template-hash=86f84447b7
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.7
+IPs:
+  IP:           10.244.0.7
+Controlled By:  ReplicaSet/health-86f84447b7
+Containers:
+  web:
+    Container ID:   containerd://00a8fcee10eefb090ad927e8b2716119141c99ae2733f15c451f9534c6b0055f
+    Image:          health:lab1
+    Image ID:       sha256:211cb3cc0f297169bd37865f139db10ab35a35a88f155aa2f477f60cf3968cdd
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Mon, 28 Dec 2026 22:03:00 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     1
+      memory:  512Mi
+    Requests:
+      cpu:        100m
+      memory:     192Mi
+    Liveness:     http-get http://:http/health/live delay=0s timeout=2s period=5s #success=1 #failure=3
+    Readiness:    http-get http://:http/health/ready delay=0s timeout=2s period=3s #success=1 #failure=2
+    Startup:      http-get http://:http/health/live delay=0s timeout=2s period=3s #success=1 #failure=30
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jdhnr (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-jdhnr:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  36s                default-scheduler  Successfully assigned probe15/health-86f84447b7-cghq5 to probe15-control-plane
+  Normal   Pulled     35s                kubelet            Container image "health:lab1" already present on machine
+  Normal   Created    35s                kubelet            Created container: web
+  Normal   Started    34s                kubelet            Started container web
+  Warning  Unhealthy  20s (x5 over 32s)  kubelet            Startup probe failed: Get "http://10.244.0.7:8080/health/live": dial tcp 10.244.0.7:8080: connect: connection refused
+  Warning  Unhealthy  5s (x4 over 11s)   kubelet            Readiness probe failed: HTTP probe failed with statuscode: 503
+
+22:03:36 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-cghq5
+22:03:37 apply -f lab/failure.yaml deployment.apps/isolated created
+
+isolated startup 19.77 seconds
+22:03:57 get pod isolated-6cd4ffc8cc-995sf NAME                        READY   STATUS    RESTARTS   AGE
+isolated-6cd4ffc8cc-995sf   1/1     Running   0          20s
+
+until first observed failure 0.91 seconds
+first observed failure to restart 14.83 seconds
+22:04:13 describe pod isolated-6cd4ffc8cc-995sf Name:             isolated-6cd4ffc8cc-995sf
+Namespace:        probe15
+Priority:         0
+Service Account:  default
+Node:             probe15-control-plane/172.18.0.2
+Start Time:       Mon, 28 Dec 2026 22:03:37 +0000
+Labels:           app=isolated
+                  pod-template-hash=6cd4ffc8cc
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.8
+IPs:
+  IP:           10.244.0.8
+Controlled By:  ReplicaSet/isolated-6cd4ffc8cc
+Containers:
+  web:
+    Container ID:   containerd://0c3bb2a7a498c0b29b5cac9b091c29d61b744e4d75d648eab45a74bcbb64f319
+    Image:          health:lab1
+    Image ID:       sha256:211cb3cc0f297169bd37865f139db10ab35a35a88f155aa2f477f60cf3968cdd
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Mon, 28 Dec 2026 22:04:12 +0000
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    143
+      Started:      Mon, 28 Dec 2026 22:03:38 +0000
+      Finished:     Mon, 28 Dec 2026 22:04:11 +0000
+    Ready:          False
+    Restart Count:  1
+    Limits:
+      cpu:     1
+      memory:  512Mi
+    Requests:
+      cpu:        100m
+      memory:     192Mi
+    Liveness:     http-get http://:http/missing delay=0s timeout=2s period=5s #success=1 #failure=3
+    Readiness:    http-get http://:http/health/ready delay=0s timeout=2s period=3s #success=1 #failure=2
+    Startup:      http-get http://:http/health/live delay=0s timeout=2s period=3s #success=1 #failure=30
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5rx56 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-5rx56:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  36s                default-scheduler  Successfully assigned probe15/isolated-6cd4ffc8cc-995sf to probe15-control-plane
+  Warning  Unhealthy  21s (x5 over 33s)  kubelet            Startup probe failed: Get "http://10.244.0.8:8080/health/live": dial tcp 10.244.0.8:8080: connect: connection refused
+  Normal   Pulled     2s (x2 over 35s)   kubelet            Container image "health:lab1" already present on machine
+  Normal   Created    2s (x2 over 35s)   kubelet            Created container: web
+  Warning  Unhealthy  2s (x3 over 16s)   kubelet            Liveness probe failed: HTTP probe failed with statuscode: 404
+  Normal   Killing    2s                 kubelet            Container web failed liveness probe, will be restarted
+  Normal   Started    1s (x2 over 35s)   kubelet            Started container web
+
+22:04:13 logs isolated-6cd4ffc8cc-995sf --previous 
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.1)
+
+2026-12-28T22:03:43.603Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : Starting HealthApplication v0.0.1-SNAPSHOT using Java 25.0.5.1 with PID 1 (/app/app.jar started by ? in /app)
+2026-12-28T22:03:43.612Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-28T22:03:49.618Z  INFO 1 --- [health] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-28T22:03:49.656Z  INFO 1 --- [health] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-28T22:03:49.697Z  INFO 1 --- [health] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.30]
+2026-12-28T22:03:50.449Z  INFO 1 --- [health] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 6423 ms
+2026-12-28T22:03:54.402Z  INFO 1 --- [health] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-28T22:03:54.440Z  INFO 1 --- [health] [           main] c.kubernetes.health.HealthApplication    : Started HealthApplication in 13.374 seconds (process running for 15.822)
+2026-12-28T22:03:55.785Z  INFO 1 --- [health] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-28T22:03:55.786Z  INFO 1 --- [health] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-28T22:03:55.795Z  INFO 1 --- [health] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 8 ms
+2026-12-28T22:04:11.574Z  INFO 1 --- [health] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-28T22:04:11.588Z  INFO 1 --- [health] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+
+22:04:13 get events --sort-by=.metadata.creationTimestamp LAST SEEN   TYPE      REASON              OBJECT                           MESSAGE
+77s         Normal    Scheduled           pod/client                       Successfully assigned probe15/client to probe15-control-plane
+76s         Normal    Pulled              pod/client                       Container image "busybox:1.37" already present on machine
+76s         Normal    Created             pod/client                       Created container: client
+76s         Normal    Started             pod/client                       Started container client
+75s         Normal    Scheduled           pod/health-86f84447b7-cghq5      Successfully assigned probe15/health-86f84447b7-cghq5 to probe15-control-plane
+75s         Normal    ScalingReplicaSet   deployment/health                Scaled up replica set health-86f84447b7 from 0 to 2
+75s         Normal    SuccessfulCreate    replicaset/health-86f84447b7     Created pod: health-86f84447b7-cghq5
+75s         Normal    SuccessfulCreate    replicaset/health-86f84447b7     Created pod: health-86f84447b7-vp8qt
+75s         Normal    Scheduled           pod/health-86f84447b7-vp8qt      Successfully assigned probe15/health-86f84447b7-vp8qt to probe15-control-plane
+74s         Normal    Pulled              pod/health-86f84447b7-cghq5      Container image "health:lab1" already present on machine
+74s         Normal    Created             pod/health-86f84447b7-cghq5      Created container: web
+74s         Normal    Pulled              pod/health-86f84447b7-vp8qt      Container image "health:lab1" already present on machine
+73s         Normal    Created             pod/health-86f84447b7-vp8qt      Created container: web
+73s         Normal    Started             pod/health-86f84447b7-cghq5      Started container web
+73s         Normal    Started             pod/health-86f84447b7-vp8qt      Started container web
+59s         Warning   Unhealthy           pod/health-86f84447b7-vp8qt      Startup probe failed: Get "http://10.244.0.6:8080/health/live": dial tcp 10.244.0.6:8080: connect: connection refused
+59s         Warning   Unhealthy           pod/health-86f84447b7-cghq5      Startup probe failed: Get "http://10.244.0.7:8080/health/live": dial tcp 10.244.0.7:8080: connect: connection refused
+44s         Warning   Unhealthy           pod/health-86f84447b7-cghq5      Readiness probe failed: HTTP probe failed with statuscode: 503
+36s         Normal    SuccessfulCreate    replicaset/isolated-6cd4ffc8cc   Created pod: isolated-6cd4ffc8cc-995sf
+36s         Normal    Scheduled           pod/isolated-6cd4ffc8cc-995sf    Successfully assigned probe15/isolated-6cd4ffc8cc-995sf to probe15-control-plane
+36s         Normal    ScalingReplicaSet   deployment/isolated              Scaled up replica set isolated-6cd4ffc8cc from 0 to 1
+2s          Normal    Pulled              pod/isolated-6cd4ffc8cc-995sf    Container image "health:lab1" already present on machine
+1s          Normal    Started             pod/isolated-6cd4ffc8cc-995sf    Started container web
+2s          Normal    Created             pod/isolated-6cd4ffc8cc-995sf    Created container: web
+0s          Warning   Unhealthy           pod/isolated-6cd4ffc8cc-995sf    Startup probe failed: Get "http://10.244.0.8:8080/health/live": dial tcp 10.244.0.8:8080: connect: connection refused
+2s          Warning   Unhealthy           pod/isolated-6cd4ffc8cc-995sf    Liveness probe failed: HTTP probe failed with statuscode: 404
+2s          Normal    Killing             pod/isolated-6cd4ffc8cc-995sf    Container web failed liveness probe, will be restarted
+
+22:04:14 delete -f lab/failure.yaml --ignore-not-found deployment.apps "isolated" deleted from probe15 namespace
+
+22:04:14 apply -f lab/recovered.yaml deployment.apps/isolated created
+
+22:04:30 rollout status deployment/isolated --timeout=180s Waiting for deployment "isolated" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "isolated" rollout to finish: 0 of 1 updated replicas are available...
+deployment "isolated" successfully rolled out
+
+22:04:30 get pods NAME                        READY   STATUS    RESTARTS   AGE
+client                      1/1     Running   0          94s
+health-86f84447b7-cghq5     1/1     Running   0          92s
+health-86f84447b7-vp8qt     1/1     Running   0          92s
+isolated-55b6d8b986-ds5ns   1/1     Running   0          16s
+
+22:04:51 get pods NAME                        READY   STATUS    RESTARTS   AGE
+client                      1/1     Running   0          115s
+health-86f84447b7-cghq5     1/1     Running   0          113s
+health-86f84447b7-vp8qt     1/1     Running   0          113s
+isolated-55b6d8b986-ds5ns   1/1     Running   0          37s
+
+22:04:51 delete -f lab/recovered.yaml --ignore-not-found deployment.apps "isolated" deleted from probe15 namespace
+
+22:04:52 delete pod health-86f84447b7-cghq5 --wait=false pod "health-86f84447b7-cghq5" deleted from probe15 namespace
+
+22:04:52 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:04:54 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:04:56 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:04:57 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:04:58 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:00 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:01 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:03 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:04 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:06 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:07 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:09 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:10 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+22:05:11 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+delete through replacement and endpoints 20.96 seconds
+failed service samples 0
+22:05:13 apply -f k8s/ deployment.apps/health unchanged
+service/health unchanged
+
+22:05:13 rollout status deployment/health deployment "health" successfully rolled out
+
+22:05:13 get deployments,pods,services -o wide --show-labels NAME                     READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES        SELECTOR     LABELS
+deployment.apps/health   2/2     2            2           2m15s   web          health:lab1   app=health   app=health
+
+NAME                          READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES   LABELS
+pod/client                    1/1     Running   0          2m17s   10.244.0.5    probe15-control-plane   <none>           <none>            <none>
+pod/health-86f84447b7-j8mqr   1/1     Running   0          21s     10.244.0.10   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+pod/health-86f84447b7-vp8qt   1/1     Running   0          2m15s   10.244.0.6    probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+
+NAME             TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE     SELECTOR     LABELS
+service/health   ClusterIP   10.96.21.89   <none>        80/TCP    2m15s   app=health   <none>
+
+22:05:14 get endpointslices -o yaml apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.244.0.6
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-vp8qt
+      namespace: probe15
+      uid: f61ae6cb-76f4-478e-b742-f5cb3bbcd025
+  - addresses:
+    - 10.244.0.10
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-j8mqr
+      namespace: probe15
+      uid: 9128eb16-9cf0-415d-8510-0ba79ab109b7
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-28T22:05:10Z"
+    creationTimestamp: "2026-12-28T22:02:58Z"
+    generateName: health-
+    generation: 11
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: health
+    name: health-s77q8
+    namespace: probe15
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: health
+      uid: f31939a1-3fe9-4367-864d-948e765c6516
+    resourceVersion: "995"
+    uid: 997f9dcd-adcc-4c73-bb8f-4f2a546aac82
+  ports:
+  - name: ""
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""
+
+22:05:38 get deployments,pods,services -o wide --show-labels NAME                     READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES        SELECTOR     LABELS
+deployment.apps/health   2/2     2            2           2m40s   web          health:lab1   app=health   app=health
+
+NAME                          READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES   LABELS
+pod/client                    1/1     Running   0          2m42s   10.244.0.5    probe15-control-plane   <none>           <none>            <none>
+pod/health-86f84447b7-j8mqr   1/1     Running   0          46s     10.244.0.10   probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+pod/health-86f84447b7-vp8qt   1/1     Running   0          2m40s   10.244.0.6    probe15-control-plane   <none>           <none>            app=health,pod-template-hash=86f84447b7
+
+NAME             TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE     SELECTOR     LABELS
+service/health   ClusterIP   10.96.21.89   <none>        80/TCP    2m40s   app=health   <none>
+
+22:05:38 get endpointslices -o yaml apiVersion: v1
+items:
+- addressType: IPv4
+  apiVersion: discovery.k8s.io/v1
+  endpoints:
+  - addresses:
+    - 10.244.0.6
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-vp8qt
+      namespace: probe15
+      uid: f61ae6cb-76f4-478e-b742-f5cb3bbcd025
+  - addresses:
+    - 10.244.0.10
+    conditions:
+      ready: true
+      serving: true
+      terminating: false
+    nodeName: probe15-control-plane
+    targetRef:
+      kind: Pod
+      name: health-86f84447b7-j8mqr
+      namespace: probe15
+      uid: 9128eb16-9cf0-415d-8510-0ba79ab109b7
+  kind: EndpointSlice
+  metadata:
+    annotations:
+      endpoints.kubernetes.io/last-change-trigger-time: "2026-12-28T22:05:10Z"
+    creationTimestamp: "2026-12-28T22:02:58Z"
+    generateName: health-
+    generation: 11
+    labels:
+      endpointslice.kubernetes.io/managed-by: endpointslice-controller.k8s.io
+      kubernetes.io/service-name: health
+    name: health-s77q8
+    namespace: probe15
+    ownerReferences:
+    - apiVersion: v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Service
+      name: health
+      uid: f31939a1-3fe9-4367-864d-948e765c6516
+    resourceVersion: "995"
+    uid: 997f9dcd-adcc-4c73-bb8f-4f2a546aac82
+  ports:
+  - name: ""
+    port: 8080
+    protocol: TCP
+kind: List
+metadata:
+  resourceVersion: ""
+
+22:05:38 exec client -- wget -T 2 -qO- http://health/ Hello from health-86f84447b7-vp8qt
+Two ready backends, unchanged restarts over 20 seconds
