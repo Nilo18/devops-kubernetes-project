@@ -132,7 +132,7 @@ If interrupted, remove the drain file on the affected Pod as above and delete th
     Invoke-Lab delete -f k8s/ --ignore-not-found
     kind delete cluster --name probe15
 
-Rebuild and reload the image after Java changes on a fresh run. If a Pod reports ErrImageNeverPull check the tag and kind cluster name. For slow downloads use the manual route. To submit, push the local Git history to your own empty repository after reviewing the evidence and add its URL to the report.
+Rebuild and reload the image after Java changes on a fresh run. If a Pod reports ErrImageNeverPull check the tag and kind cluster name. For slow downloads use the manual route. The project repository is [Nilo18/devops-kubernetes-project](https://github.com/Nilo18/devops-kubernetes-project).
 
 
 ## Linux reproduction
